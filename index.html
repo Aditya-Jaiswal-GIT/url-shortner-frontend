@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroLink | Modern URL Shortener & Analytics</title>
+    <meta name="description" content="Generate sleek, trackable, and instantly shareable short URLs with real-time click statistics and QR code integration.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background Decorative Elements -->
+    <div class="bg-blur-blob blob-1"></div>
+    <div class="bg-blur-blob blob-2"></div>
+    
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main App Shell -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="zap"></i>
+                </div>
+                <span class="logo-text">AeroLink</span>
+            </div>
+            
+            <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle Theme">
+                <i data-lucide="sun" class="sun-icon"></i>
+                <i data-lucide="moon" class="moon-icon"></i>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero / Input Section -->
+            <section class="hero-section">
+                <h1 class="hero-title">Shorten Your Links, <span class="gradient-text">Expand Your Reach</span></h1>
+                <p class="hero-subtitle">Create clean, trackable, and instantly shareable short links. Monitor clicks and manage your redirection links easily.</p>
+                
+                <div class="input-card">
+                    <form id="shorten-form" class="shorten-form">
+                        <div class="input-wrapper">
+                            <i data-lucide="link-2" class="input-icon"></i>
+                            <input 
+                                type="url" 
+                                id="original-url-input" 
+                                placeholder="Paste your long link here (e.g., https://example.com/very/long/path)" 
+                                required
+                                autocomplete="off"
+                            >
+                        </div>
+                        <button type="submit" id="submit-btn" class="btn btn-primary">
+                            <span>Shorten Link</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Stats / Dashboard Section -->
+            <section class="dashboard-section">
+                <!-- Stat Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper blue">
+                            <i data-lucide="link"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Links</span>
+                            <h2 id="stat-total-links" class="stat-value">0</h2>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper purple">
+                            <i data-lucide="mouse-pointer-click"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Clicks</span>
+                            <h2 id="stat-total-clicks" class="stat-value">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Card -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title-group">
+                            <h3 class="table-title">Recent Links</h3>
+                            <p class="table-subtitle">Manage and track your shortened URLs</p>
+                        </div>
+                        
+                        <!-- Search/Filter -->
+                        <div class="search-wrapper">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input 
+                                type="text" 
+                                id="search-input" 
+                                placeholder="Search links..." 
+                                autocomplete="off"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Links List -->
+                    <div class="table-responsive">
+                        <table class="links-table">
+                            <thead>
+                                <tr>
+                                    <th>Original Link</th>
+                                    <th>Short Link</th>
+                                    <th>Clicks</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="links-tbody">
+                                <!-- Skeleton loader shown by default -->
+                                <tr class="skeleton-row">
+                                    <td><div class="skeleton skeleton-text"></div></td>
+                                    <td><div class="skeleton skeleton-text"></div></td>
+                                    <td><div class="skeleton skeleton-badge"></div></td>
+                                    <td><div class="skeleton skeleton-actions"></div></td>
+                                </tr>
+                                <tr class="skeleton-row">
+                                    <td><div class="skeleton skeleton-text"></div></td>
+                                    <td><div class="skeleton skeleton-text"></div></td>
+                                    <td><div class="skeleton skeleton-badge"></div></td>
+                                    <td><div class="skeleton skeleton-actions"></div></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-state hidden">
+                        <div class="empty-icon-wrapper">
+                            <i data-lucide="folder-open"></i>
+                        </div>
+                        <h4>No links generated yet</h4>
+                        <p>Paste a long URL above to create your first trackable short link.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>&copy; 2026 AeroLink. Created with FastAPI and modern Vanilla CSS/JS.</p>
+        </footer>
+    </div>
+
+    <!-- QR Code & Details Modal -->
+    <div id="qr-modal" class="modal-overlay hidden" aria-modal="true" role="dialog">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Link QR Code</h3>
+                <button id="modal-close-btn" class="icon-btn" aria-label="Close Modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="qr-container-wrapper">
+                    <div id="qrcode" class="qrcode-canvas"></div>
+                </div>
+                
+                <div class="modal-details">
+                    <div class="detail-group">
+                        <label>Original URL</label>
+                        <p id="modal-original-url" class="detail-value text-truncate"></p>
+                    </div>
+                    <div class="detail-group">
+                        <label>Shortened Link</label>
+                        <div class="short-link-copy-group">
+                            <span id="modal-short-url" class="detail-value text-accent"></span>
+                            <button id="modal-copy-btn" class="btn btn-secondary btn-sm">
+                                <i data-lucide="copy" class="btn-icon"></i>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="modal-download-qr-btn" class="btn btn-primary btn-block">
+                    <i data-lucide="download"></i>
+                    <span>Download QR Image</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide Icons initially
+        lucide.createIcons();
+    </script>
+</body>
+</html>
